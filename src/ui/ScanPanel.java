@@ -27,7 +27,6 @@ final class ScanPanel extends JPanel {
             super.setValueAt(value,row,col);
             if (col == 5) {
                 app.service.setDestination(visible.get(row),value.toString());
-                app.audit = List.copyOf(app.service.results());
                 app.stats.refresh();
             }
         }
@@ -61,7 +60,7 @@ final class ScanPanel extends JPanel {
     private void scan() {
         if (folder == null) { app.error(new IllegalArgumentException("Pilih folder terlebih dahulu.")); return; }
         boolean recursive = nested.isSelected();
-        app.work("Pemindaian",m -> app.service.scan(folder,recursive,m),() -> app.audit = List.copyOf(app.service.results()));
+        app.work("Pemindaian",m -> app.service.scan(folder,recursive,m),() -> {});
     }
     private void organize() {
         if (table.isEditing()) table.getCellEditor().stopCellEditing();

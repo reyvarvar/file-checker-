@@ -42,17 +42,17 @@ final class StatsPanel extends JPanel {
     private void export(String extension,ReportExporter exporter) {
         var file = app.choose(true,"audit." + extension);
         if (file == null) return;
-        try { exporter.export(app.audit,file.toFile()); }
+        try { exporter.export(app.service.audit(),file.toFile()); }
         catch (Exception ex) { app.error(ex); }
     }
     void refresh() {
         long bytes = 0;
         distribution.clear();
-        for (var r : app.audit) {
+        for (var r : app.service.audit()) {
             distribution.merge(r.category(),1,Integer::sum);
             if (r.status().equals(service.DocuRadarService.JUNK)) bytes += r.item().size();
         }
-        total.setText("File pada audit terakhir   " + app.audit.size());
+        total.setText("File pada audit terakhir   " + app.service.audit().size());
         savings.setText("Potensi hemat ruang   " + FileItem.formatSize(bytes));
         chart.setPreferredSize(new Dimension(280,distribution.size()*45+25));
         chart.revalidate();

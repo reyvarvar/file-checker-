@@ -23,7 +23,7 @@ public final class LatexReportExporter implements ReportExporter {
     }
     public void export(List<ClassificationResult> results, File targetFile) throws DocuRadarException {
         ReportExporter.save(targetFile, out -> {
-            out.write("\\begin{tabular}{llllllll}\n\\hline\n" + row(COLUMNS) + "\\hline\n");
+            out.write("\\begin{tabular}{lllllllll}\n\\hline\n" + row(COLUMNS) + "\\hline\n");
             for (var result : results) out.write(row(ReportExporter.cells(result)));
             out.write("\\hline\n\\end{tabular}\n");
         });

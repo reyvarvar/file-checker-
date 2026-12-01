@@ -26,6 +26,8 @@ public final class DocuRadarService {
     private volatile List<CategoryDefinition> categories;
     private final Map<String,List<FileItem>> index = new HashMap<>();
     private List<ClassificationResult> results = List.of();
+    private final Map<Path,ClassificationResult> audit = new LinkedHashMap<>();
+    public List<ClassificationResult> audit() { return List.copyOf(audit.values()); }
     private Path root;
 
     public DocuRadarService(Path directory) throws DocuRadarException {
@@ -79,7 +81,9 @@ public final class DocuRadarService {
     public List<CategoryDefinition> categories() { return categories; }
     public List<ClassificationResult> results() { return Collections.unmodifiableList(results); }
     public void setDestination(int row, String destination) {
-        results.set(row, results.get(row).withDestination(destination));
+        var result = results.get(row).withDestination(destination);
+        results.set(row, result);
+        audit.put(result.item().path(), result);
     }
     public interface Monitor {
         void update(String message, int percent);
@@ -201,6 +205,8 @@ public final class DocuRadarService {
             }
             root = base;
             results = next;
+            audit.clear();
+            for (var result : next) audit.put(result.item().path(),result);
             index.clear();
             index.putAll(words);
         } catch (IOException ex) { throw new DocuRadarException("Pemindaian terhenti: " + ex.getMessage(), ex); }
@@ -274,6 +280,7 @@ public final class DocuRadarService {
                     history.write(records);
                     throw ex;
                 }
+                audit.put(source, result.at(target));
                 monitor.update("Memindahkan " + name, ++done * 100 / selected.size());
             }
         } catch (IOException ex) { throw new DocuRadarException("Perpindahan terhenti: " + ex.getMessage(), ex); }
@@ -305,6 +312,7 @@ public final class DocuRadarService {
                 }
                 records.remove(records.size() - 1);
                 history.write(records);
+                audit.computeIfPresent(r.source(), (key,result) -> result.at(r.source()));
                 monitor.update("Mengembalikan file", (int)(++done * 100 / total));
             }
         } catch (IOException ex) { throw new DocuRadarException("Undo terhenti: " + ex.getMessage(), ex); }

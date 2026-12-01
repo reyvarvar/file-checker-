@@ -1,7 +1,6 @@
 package ui;
 
 import service.DocuRadarService;
-import model.ClassificationResult;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -20,7 +19,6 @@ public final class MainFrame extends JFrame {
     final DuplicatePanel duplicates;
     final RulePanel rules;
     final StatsPanel stats;
-    List<ClassificationResult> audit = List.of();
     private final JLabel status = new JLabel("Pilih folder untuk mulai.");
     interface Job { void run(DocuRadarService.Monitor monitor) throws Exception; }
     public MainFrame(DocuRadarService service) {
