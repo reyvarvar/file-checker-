@@ -64,7 +64,8 @@ final class ScanPanel extends JPanel {
     }
     private void organize() {
         if (table.isEditing()) table.getCellEditor().stopCellEditing();
-        var rows = app.service.results().stream().filter(r -> !r.destination().equals(MediaAndJunkRule.QUARANTINE)).toList();
+        var rows = app.service.results().stream().filter(r -> !r.status().equals(DocuRadarService.JUNK) ||
+                !r.destination().equals(MediaAndJunkRule.QUARANTINE)).toList();
         if (rows.isEmpty()) { app.error(new IllegalStateException("Belum ada file untuk dirapikan.")); return; }
         if (JOptionPane.showConfirmDialog(this,"Pindahkan " + rows.size() + " file dari hasil scan ke folder tujuan?",
                 "Rapikan hasil scan",JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION)

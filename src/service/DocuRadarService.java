@@ -156,7 +156,10 @@ public final class DocuRadarService {
             });
             paths.sort(Comparator.naturalOrder());
             Map<Long,Integer> sizes = new HashMap<>();
-            for (Path path : paths) sizes.merge(Files.size(path), 1, Integer::sum);
+            for (Path path : paths) {
+                monitor.check();
+                sizes.merge(Files.size(path), 1, Integer::sum);
+            }
             ArrayList<FileItem> items = new ArrayList<>();
             Map<String,List<FileItem>> groups = new HashMap<>();
             Set<FileItem> copies = new HashSet<>();
@@ -179,12 +182,15 @@ public final class DocuRadarService {
             }
             var temporal = new TemporalBatchRule();
             var rules = new ArrayList<ClassificationRule>(List.of(new KeywordWeightRule(categories),
-                    new ContentPeekRule(categories), new MediaAndJunkRule(copies)));
+                    new ContentPeekRule(categories), new MediaAndJunkRule(copies), temporal));
+            // Bukti waktu memakai hasil awal agar bonus tidak merambat antarfile.
+            var initialRules = rules.subList(0,rules.size()-1);
+            var contextRules = rules.subList(rules.size()-1,rules.size());
             List<List<ClassificationRule.Vote>> evidence = new ArrayList<>();
             for (FileItem item : items) {
                 monitor.check();
                 List<ClassificationRule.Vote> votes = new ArrayList<>();
-                for (var rule : rules) votes.addAll(rule.evaluate(item, items));
+                for (var rule : initialRules) votes.addAll(rule.evaluate(item, items));
                 evidence.add(votes);
                 var initial = decide(item, votes);
                 if (SAFE.equals(initial.status()) && initial.confidence() >= 65 && !initial.category().contains("/"))
@@ -196,7 +202,7 @@ public final class DocuRadarService {
                 monitor.check();
                 FileItem item = items.get(i);
                 var votes = evidence.get(i);
-                votes.addAll(temporal.evaluate(item, items));
+                for (var rule : contextRules) votes.addAll(rule.evaluate(item, items));
                 next.add(decide(item, votes));
                 var tokens = FileItem.words(item.name() + " " + item.content()).split(" ");
                 for (String token : new HashSet<>(Arrays.asList(tokens)))
